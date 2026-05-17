@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   ConditionalSiteFooter,
   ConditionalSiteHeader,
@@ -11,6 +11,11 @@ export const metadata: Metadata = {
   title: "SupportAI — Intelligent customer support",
   description:
     "AI-powered answers, smart tickets, and real-time insights — RAG on your docs, Next.js, Supabase.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({

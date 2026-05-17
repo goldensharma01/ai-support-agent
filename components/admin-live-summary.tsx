@@ -60,7 +60,7 @@ export function AdminLiveSummary() {
     (data?.ticketsByStatus.open ?? 0) + (data?.ticketsByStatus.pending ?? 0);
 
   return (
-    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
       <LiveCard label="Open tickets" value={openTickets} tone="bg-rose-600 shadow-rose-700/10" />
       <LiveCard
         label="Answer rate"

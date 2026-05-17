@@ -81,15 +81,18 @@ function iconFor(href: string) {
 function SidebarLink({
   item,
   activeHash,
+  onNavigate,
 }: {
   item: NavItem;
   activeHash: string;
+  onNavigate?: () => void;
 }) {
   const reallyActive = activeHash === item.href;
 
   return (
     <a
       href={item.href}
+      onClick={onNavigate}
       className={`flex items-center gap-3.5 rounded-2xl px-4 py-3 text-[15px] font-semibold transition ${
         reallyActive
           ? "bg-indigo-600 text-white shadow-lg shadow-indigo-900/40"
@@ -108,6 +111,7 @@ function SidebarLink({
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [hash, setHash] = useState(() =>
     typeof window === "undefined" ? "" : window.location.hash || "#admin-dashboard",
   );
@@ -123,16 +127,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [syncHash]);
 
   const activeHash = hash || "#admin-dashboard";
+  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#f5f7fb]">
-      <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3 shadow-sm lg:hidden">
-        <span className="text-sm font-bold text-zinc-900">SupportAI</span>
-        <Link href="/" className="text-xs font-medium text-indigo-600">
-          Home
-        </Link>
-      </div>
-      <aside className="sticky top-0 hidden h-screen w-80 flex-shrink-0 flex-col overflow-y-auto border-r border-white/10 bg-gradient-to-b from-zinc-950 via-indigo-950 to-zinc-950 text-white shadow-2xl shadow-indigo-950/20 lg:flex">
+      {sidebarOpen ? (
+        <button
+          type="button"
+          aria-label="Close admin menu overlay"
+          onClick={closeSidebar}
+          className="fixed inset-0 z-40 bg-zinc-950/45 backdrop-blur-sm md:hidden"
+        />
+      ) : null}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-80 max-w-[86vw] flex-shrink-0 flex-col overflow-y-auto border-r border-white/10 bg-gradient-to-b from-zinc-950 via-indigo-950 to-zinc-950 text-white shadow-2xl shadow-indigo-950/20 transition-transform duration-200 md:sticky md:top-0 md:z-auto md:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div className="flex h-24 items-center gap-4 border-b border-white/10 px-6">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-indigo-700 shadow-lg shadow-black/20">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -152,7 +164,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </p>
             <div className="space-y-1">
               {mainNav.map((item) => (
-                <SidebarLink key={item.href} item={item} activeHash={activeHash} />
+                <SidebarLink
+                  key={item.href}
+                  item={item}
+                  activeHash={activeHash}
+                  onNavigate={closeSidebar}
+                />
               ))}
             </div>
           </div>
@@ -162,7 +179,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </p>
             <div className="space-y-1">
               {knowledgeNav.map((item) => (
-                <SidebarLink key={item.href} item={item} activeHash={activeHash} />
+                <SidebarLink
+                  key={item.href}
+                  item={item}
+                  activeHash={activeHash}
+                  onNavigate={closeSidebar}
+                />
               ))}
             </div>
           </div>
@@ -172,7 +194,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </p>
             <div className="space-y-1">
               {bottomNav.map((item) => (
-                <SidebarLink key={item.href} item={item} activeHash={activeHash} />
+                <SidebarLink
+                  key={item.href}
+                  item={item}
+                  activeHash={activeHash}
+                  onNavigate={closeSidebar}
+                />
               ))}
             </div>
           </div>
@@ -189,11 +216,29 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-y-auto">
-        <div className="flex gap-2 overflow-x-auto border-b border-zinc-200 bg-white px-4 py-2 lg:hidden">
+        <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3 shadow-sm md:hidden">
+          <button
+            type="button"
+            aria-label="Open admin menu"
+            onClick={() => setSidebarOpen(true)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-900 shadow-sm"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <span className="text-sm font-bold text-zinc-900">SupportAI</span>
+          <Link href="/" className="text-xs font-medium text-indigo-600">
+            Home
+          </Link>
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto border-b border-zinc-200 bg-white px-4 py-2 md:hidden">
           {[...mainNav, ...knowledgeNav, ...bottomNav].map((item) => (
             <a
               key={item.href}
               href={item.href}
+              onClick={closeSidebar}
               className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700"
             >
               {item.label}
@@ -201,13 +246,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           ))}
         </div>
 
-        <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 px-4 py-4 shadow-sm backdrop-blur-xl sm:px-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+        <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 px-4 py-3 shadow-sm backdrop-blur-xl sm:px-8 sm:py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl">
+              <h1 className="text-lg font-bold tracking-tight text-zinc-900 sm:text-2xl">
                 Dashboard
               </h1>
-              <p className="mt-0.5 text-sm text-zinc-500">
+              <p className="mt-0.5 text-xs text-zinc-500 sm:text-sm">
                 SupportAI — conversations, tickets, and knowledge
               </p>
             </div>
